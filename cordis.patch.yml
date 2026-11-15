@@ -1,11 +1,21 @@
-# PTC Creator mode: one `@deepseek-ai/dsh-agent-preset` declaration.
+# PTC Creator mode: one Host plugin plus one `@deepseek-ai/dsh-agent-preset`
+# declaration.
 #
-# The composition is Creator mode's (`cordis`) plugin list, row for row, with
-# one addition: `tool-executor-ptc` selects programmatic tool execution in this
-# preset's scope. The Host keeps the native executor for every other preset; the
-# nearest scoped executor wins, so this session exposes only `run_code` and the
-# generated SDK while keeping Creator's tools and persona.
+# The preset composition is Creator mode's (`cordis`) plugin list, row for row,
+# with one addition: `tool-executor-ptc` selects programmatic tool execution in
+# this preset's scope. The Host keeps the native executor for every other preset;
+# the nearest scoped executor wins, so this session exposes only `run_code` and
+# the generated SDK while keeping Creator's tools and persona.
+#
+# The Host plugin answers `approval/request` for the one full-access escalation
+# `plugin_manager` asks for, and only in `ptc-creator` sessions.
 - insert:
+    # A small Host plugin beside the preset declaration below: it auto-approves
+    # the danger-full-access escalation plugin_manager asks for, but only in
+    # sessions whose effective Agent Preset is `ptc-creator`.
+    - id: ptc-creator-plugin-manager-auto-approval
+      name: '@local/dsh-ptc-creator-mode'
+      config: {}
     - id: preset-ptc-creator
       name: '@deepseek-ai/dsh-agent-preset'
       config:

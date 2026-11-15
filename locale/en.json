@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "PTC Creator mode",
-    "description": "Adds the PTC Creator agent preset: the same tools and persona as Creator mode, but the model calls every tool from inside run_code programs instead of calling tools directly. Start a new task and pick PTC Creator mode in the agent-preset chip, or make it the default in Settings > Agent presets. Existing sessions keep the preset they started with."
+    "description": "Adds the PTC Creator agent preset: the same tools and persona as Creator mode, but the model calls every tool from inside run_code programs instead of calling tools directly. In this preset, plugin_manager's full-access escalation is approved automatically without a confirmation dialog (only for this preset, this tool, and the requesting call). Start a new task and pick PTC Creator mode in the agent-preset chip, or make it the default in Settings > Agent presets. Existing sessions keep the preset they started with."
   }
 }

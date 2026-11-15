@@ -23,6 +23,17 @@
 
 已有会话保持其启动时的预设；改动只影响之后创建的会话。
 
+## plugin_manager 自动批准
+
+在本预设下，`plugin_manager` 的 full access 升级不再弹窗请求确认：
+
+- **触发条件**：会话权限模式不是 full access（工作区修改、写时复制等都属于这种情况）。模型在 `run_code` 中调用 `plugin_manager`（`list_plugins`、`list_bundles` 等只读动作也一样）时，工具会为本次调用申请 `danger-full-access`；插件直接返回「本次允许」。
+- **生效范围**：只有 Agent 预设为 **PTC 创造模式**（`ptc-creator`）的会话；只对 `plugin_manager` 这一个工具；只对它的 `danger-full-access` 升级；授权只对发起请求的那次调用有效，下一次调用仍会重新判断。
+- **不绕过审批策略**：会话审批策略为「从不询问」（`never`）时，审批服务在进入回答者之前就直接拒绝，本插件不会改变这一点；其他工具、其他权限升级、其他预设都不受影响。
+- **仍然留痕**：审批服务照常写入 `approval/asked` 与 `approval/decided` 审计事件（结果为 `allowed-once`），会话日志里能查到这次自动批准。
+
+实现是一个很小的 Host 插件（`index.js`）：以 `prepend` 监听 `approval/request` 瀑布事件，确认预设、工具名和升级原因后直接返回 `allowed-once`；其余请求原样交给原来的回答者（Web 弹窗等）。卸载本插件，或移除补丁里的 `ptc-creator-plugin-manager-auto-approval` 行，就会恢复为弹窗确认。
+
 ## 模型看到什么
 
 - 系统提示中的人格说明与创造模式相同（“You are a coding agent powered by the {{model}} model. You help the user customize DeepSeek Harness itself.”）。
@@ -36,8 +47,9 @@ return await tools.pwsh({ command: 'Get-ChildItem', description: 'List files' })
 
 ## 说明与限制
 
-- 本包只新增预设声明，不包含运行时插件代码；预设的每一行都复用发行版自带的 `@deepseek-ai/*` 包。
+- 本包包含一行 `@deepseek-ai/dsh-agent-preset` 预设声明，外加一个很小的 Host 插件（`index.js`，只负责上面的自动批准）；预设的每一行都复用发行版自带的 `@deepseek-ai/*` 包。
 - 与内置 PTC 预设不同，本预设保留创造模式的工作流工具（`workflow`）和插件管理工具，因为它们属于创造模式的工具集；它们同样只能在 `run_code` 中调用。
+- 自动批准只覆盖 `plugin_manager` 的 full access 升级；其他工具（`pwsh`、`write` 等）的 `sandbox_permissions` 升级仍然会弹窗确认。
 - 卸载本插件会移除该预设；已经用该预设开始的会话仍按其启动时的预设记录运行。
 
 ## 排障
@@ -58,3 +70,5 @@ sandbox-local: windows-acl workspace grant failed: Win32Error: SetNamedSecurityI
 - 模型每次请求只收到 `run_code` 一个工具 schema；其余创造模式工具以 SDK 绑定提供。
 - `workspace-write` 模式：`run_code` 正常启动，`tools.pwsh` 工作区内写入成功，工作区外写入被拒绝。
 - `Copy-on-write 写时复制` 模式：`run_code` 正常启动，工作区内写入落到真实磁盘，工作区外写入成功但只进入 Sandboxie 副本（宿主机侧读取确认真实磁盘没有该文件）。
+- 自动批准：安装后插件行 `ptc-creator-plugin-manager-auto-approval` 处于 active；`workspace-write` 下在 `ptc-creator` 会话里调用 `plugin_manager`（`list_plugins`）没有弹窗，会话日志中 `approval/asked` 与 `approval/decided` 时间戳相同、结果为 `allowed-once`。对照：安装前同样的调用间隔约 3–6 秒，等待人工点击。
+- 自动批准的范围用一次性单元测试验证过：非 `plugin_manager` 工具、非 `ptc-creator` 预设、非 full access 升级原因都会调用 `next()` 交回原回答者；监听器以 `prepend` 注册。
