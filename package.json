@@ -1,0 +1,28 @@
+{
+  "name": "@local/dsh-ptc-creator-mode",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Adds the PTC Creator agent preset: Creator mode's tools and persona, with every tool call written inside run_code programs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lone-wolf-akela/dsh-ptc-creator-mode.git"
+  },
+  "type": "module",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
