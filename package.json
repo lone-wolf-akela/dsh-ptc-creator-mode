@@ -1,9 +1,12 @@
 {
   "name": "@local/dsh-ptc-creator-mode",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Adds the PTC Creator agent preset: Creator mode's tools and persona, with every tool call written inside run_code programs, and approves plugin_manager's full-access escalation there without a prompt.",
   "license": "MIT",
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lone-wolf-akela/dsh-ptc-creator-mode.git"

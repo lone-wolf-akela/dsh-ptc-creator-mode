@@ -2,10 +2,10 @@
 # declaration.
 #
 # The preset composition is Creator mode's (`cordis`) plugin list, row for row,
-# with one addition: `tool-executor-ptc` selects programmatic tool execution in
-# this preset's scope. The Host keeps the native executor for every other preset;
-# the nearest scoped executor wins, so this session exposes only `run_code` and
-# the generated SDK while keeping Creator's tools and persona.
+# with one addition: `tool-registry-ptc` selects programmatic tool execution in
+# this preset's scope. The Host keeps the native registry for every other preset;
+# the nearest scoped root registry wins, so this session exposes only `run_code`
+# and the generated SDK while keeping Creator's tools and persona.
 #
 # The Host plugin answers `approval/request` for the one full-access escalation
 # `plugin_manager` asks for, and only in `ptc-creator` sessions.
@@ -158,5 +158,8 @@
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: !!js "!ctx.get('profileContext')"
           # The one row that differs from Creator mode: programmatic tool calls.
-          - id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
+          # `tool-executor-ptc` was renamed to `tool-registry-ptc` (plugin name
+          # `ptc-tool-registry`) when tool executors became root tool registries;
+          # it resolves the `ptcRuntime` provider the Host mounts (`ptc-runtime`).
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'

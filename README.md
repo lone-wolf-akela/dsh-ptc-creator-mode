@@ -23,6 +23,14 @@
 
 已有会话保持其启动时的预设；改动只影响之后创建的会话。
 
+## 兼容性
+
+当前版本面向 **DSH `0.3.0-rc.1`**（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.1`）。
+
+DSH 在 `0.2.3-alpha.2` 把「工具执行器」改为「根工具注册表」：`@deepseek-ai/dsh-tool-executor-ptc`（行 id `tool-executor-ptc`）改名为 `@deepseek-ai/dsh-tool-registry-ptc`（行 id `tool-registry-ptc`，插件名 `ptc-tool-registry`），配置字段不变。1.1.0 仍引用旧的包名，装着跑在 `0.3.0-rc.1` 上时那一行导入失败，预设被标记为「加载失败」并从 Agent 预设列表中隐去（`plugin_manager` 里插件和预设行看起来仍然是 enabled/active）。1.2.0 改用新包名，其余行不变。
+
+若以后 DSH 又改了这套包名或 API，插件会在启动时被直接拒绝（`incompatible-version`），而不是悄悄从列表里消失；升级 DSH 后若预设不见了，先看 DSH 启动日志里的 `agent preset ptc-creator: ...` 提示。
+
 ## plugin_manager 自动批准
 
 在本预设下，`plugin_manager` 的 full access 升级不再弹窗请求确认：
