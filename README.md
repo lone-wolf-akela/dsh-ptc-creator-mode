@@ -25,9 +25,19 @@
 
 ## 兼容性
 
-当前版本面向 **DSH `0.3.0-rc.1`**（`package.json` 的 `engines.dsh` 为 `^0.3.0-rc.1`）。
+当前版本（1.3.0）面向 **DSH `0.4.0-rc.1`**（`package.json` 的 `engines.dsh` 为 `^0.4.0-rc.1`）。
 
 DSH 在 `0.2.3-alpha.2` 把「工具执行器」改为「根工具注册表」：`@deepseek-ai/dsh-tool-executor-ptc`（行 id `tool-executor-ptc`）改名为 `@deepseek-ai/dsh-tool-registry-ptc`（行 id `tool-registry-ptc`，插件名 `ptc-tool-registry`），配置字段不变。1.1.0 仍引用旧的包名，装着跑在 `0.3.0-rc.1` 上时那一行导入失败，预设被标记为「加载失败」并从 Agent 预设列表中隐去（`plugin_manager` 里插件和预设行看起来仍然是 enabled/active）。1.2.0 改用新包名，其余行不变。
+
+1.3.0 适配 **DSH `0.4.0-rc.1`**（`engines.dsh` 从 `^0.3.0-rc.1` 改为 `^0.4.0-rc.1`），改动两处：
+
+- **版本声明**：1.2.0 的 `engines.dsh` 不接受 `0.4.0-rc.1`，DSH 以 `incompatible-version` 跳过整个组合包（插件行消失，预设也不再注册）。这是升级后插件显示不兼容的直接原因。
+- **同步创造模式预设**：按 `0.4.0-rc.1` 内置 `cordis`（创造模式）预设逐行对齐，保留 `tool-registry-ptc` 这一处差异：
+  - 移除已退役的 `workflow` 行：DSH `0.3.0-rc.3` 删除了 `@deepseek-ai/dsh-workflow-ptc`、`@deepseek-ai/dsh-tool-workflow` 以及仅供它们使用的 `delegation` 分组和 `workflowEngine` 隔离；原位置改为与内置创造模式一致的平铺 `tool-subagent-control`、`tool-subagent`、`tool-subagent-fork` 三行。委派单项任务请用 `subagent`，需要多步编排时可自行编写脚本或继续使用子 Agent。`ralph` 也已一并退役，本预设原本就没有它。
+  - 加入内置创造模式在 0.4 新增的 `progress-updates`（总进度提示）行。
+  - 移除 `tool-fs` 的 `applyPatch: false` 覆盖，沿用默认行为；`tool-skill` 显式配置 `excludedSkills: [official-plugins, personalized-pages]`。
+
+核对时依据 DSH `0.4.0-rc.1` 的升级指南：`workflow-ralph-removal`（已应用）、`tool-registry-selector`（沿用直接挂载 PTC 根注册表，不另挂原生注册表）、`cordis-event-options`（本插件已用 `{ prepend: true }` 对象，不受布尔值简写移除影响）、`ptc-remove-execution-mode`（本预设未设置任何被移除的运行时配置键），其余与插件所用接口无关的指南未逐项应用。宿主插件 `index.js` 使用的 `approval/request` 事件与 `agentPresets.presetForSession` 在 0.4 仍存在；`plugin_manager` 的 full access 升级原因仍以 `escalate sandbox to danger-full-access` 开头，自动批准逻辑无需改动。
 
 若以后 DSH 又改了这套包名或 API，插件会在启动时被直接拒绝（`incompatible-version`），而不是悄悄从列表里消失；升级 DSH 后若预设不见了，先看 DSH 启动日志里的 `agent preset ptc-creator: ...` 提示。
 
@@ -51,12 +61,12 @@ DSH 在 `0.2.3-alpha.2` 把「工具执行器」改为「根工具注册表」�
 return await tools.pwsh({ command: 'Get-ChildItem', description: 'List files' })
 ```
 
-- 创造模式的计划模式、上下文压缩、子 Agent、`skill`、`present`、插件管理、`cordis_inspect`、工作流等工具，均通过该 SDK 调用。
+- 创造模式的计划模式、上下文压缩、子 Agent、`skill`、`present`、插件管理、`cordis_inspect` 等工具，均通过该 SDK 调用。
 
 ## 说明与限制
 
 - 本包包含一行 `@deepseek-ai/dsh-agent-preset` 预设声明，外加一个很小的 Host 插件（`index.js`，只负责上面的自动批准）；预设的每一行都复用发行版自带的 `@deepseek-ai/*` 包。
-- 与内置 PTC 预设不同，本预设保留创造模式的工作流工具（`workflow`）和插件管理工具，因为它们属于创造模式的工具集；它们同样只能在 `run_code` 中调用。
+- 与内置 PTC 预设不同，本预设保留创造模式的插件管理工具，因为它属于创造模式的工具集；它同样只能在 `run_code` 中调用。原创造模式的工作流工具（`workflow`）已随 DSH `0.3.0-rc.3` 退役，本预设在 1.3.0 中一并移除。
 - 自动批准只覆盖 `plugin_manager` 的 full access 升级；其他工具（`pwsh`、`write` 等）的 `sandbox_permissions` 升级仍然会弹窗确认。
 - 卸载本插件会移除该预设；已经用该预设开始的会话仍按其启动时的预设记录运行。
 

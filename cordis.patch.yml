@@ -2,10 +2,11 @@
 # declaration.
 #
 # The preset composition is Creator mode's (`cordis`) plugin list, row for row,
-# with one addition: `tool-registry-ptc` selects programmatic tool execution in
-# this preset's scope. The Host keeps the native registry for every other preset;
-# the nearest scoped root registry wins, so this session exposes only `run_code`
-# and the generated SDK while keeping Creator's tools and persona.
+# as shipped with DSH 0.4.0-rc.1, with one addition: `tool-registry-ptc` selects
+# programmatic tool execution in this preset's scope. The Host keeps the native
+# registry for every other preset; the nearest scoped root registry wins, so
+# this session exposes only `run_code` and the generated SDK while keeping
+# Creator's tools and persona.
 #
 # The Host plugin answers `approval/request` for the one full-access escalation
 # `plugin_manager` asks for, and only in `ptc-creator` sessions.
@@ -31,6 +32,8 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -45,9 +48,6 @@
             disabled: !!js process.platform !== 'win32'
           - id: tool-fs
             name: '@deepseek-ai/dsh-tool-fs'
-            config:
-              # Set true to add the apply_patch tool beside edit.
-              applyPatch: false
           - id: tool-fs-search
             name: '@deepseek-ai/dsh-tool-fs-search'
             config:
@@ -98,34 +98,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -149,6 +137,8 @@
                 - !!js "(() => { const path = process.getBuiltinModule('node:path'); const installDir = process.env.DSH_INSTALL_DIR; if (installDir) return path.join(installDir, '..', 'dsh-agent-preset', 'skills'); return path.join(path.dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills'); })()"
           - id: tool-skill
             name: '@deepseek-ai/dsh-tool-skill'
+            config:
+              excludedSkills: [official-plugins, personalized-pages]
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-plugin-manager
@@ -158,8 +148,7 @@
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: !!js "!ctx.get('profileContext')"
           # The one row that differs from Creator mode: programmatic tool calls.
-          # `tool-executor-ptc` was renamed to `tool-registry-ptc` (plugin name
-          # `ptc-tool-registry`) when tool executors became root tool registries;
-          # it resolves the `ptcRuntime` provider the Host mounts (`ptc-runtime`).
+          # It resolves the TypeScript `ptcRuntime` provider the Host mounts
+          # (`ptc-runtime`) and exposes only `run_code` plus its generated SDK.
           - id: tool-registry-ptc
             name: '@deepseek-ai/dsh-tool-registry-ptc'
