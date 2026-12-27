@@ -1,5 +1,7 @@
 # PTC 创造模式 / PTC Creator mode
 
+npm 包名：`@lone-wolf-akela/dsh-ptc-creator-mode`。
+
 为 DeepSeek Harness 新增一个 Agent 预设：**PTC 创造模式**（预设 id：`ptc-creator`）。
 
 - **工具与人格设定**：与内置「创造模式」（Creator mode，预设 id `cordis`）逐行相同——同样的工具、同样的 persona、同样的 dsh-doc 技能与插件管理能力。
@@ -8,7 +10,12 @@
 
 ## 安装
 
-从 GitHub 安装（`lone-wolf-akela/dsh-ptc-creator-mode`）：
+从 npm 安装（`@lone-wolf-akela/dsh-ptc-creator-mode`）：
+
+- 在 DSH 的 **插件 → 添加插件** 中安装 npm 包 `@lone-wolf-akela/dsh-ptc-creator-mode`；
+- 或让 Agent 用 `plugin_manager` 安装 `@lone-wolf-akela/dsh-ptc-creator-mode`。
+
+也可以直接从 GitHub 安装（`lone-wolf-akela/dsh-ptc-creator-mode`）：
 
 - 在 DSH 的 **插件 → 添加插件** 中选择从 GitHub 安装，填入 `lone-wolf-akela/dsh-ptc-creator-mode`；
 - 或让 Agent 用 `plugin_manager` 安装 `github:lone-wolf-akela/dsh-ptc-creator-mode`。
